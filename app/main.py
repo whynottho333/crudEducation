@@ -1,11 +1,13 @@
 from fastapi import FastAPI, HTTPException, Depends
 from app.adapters.http.video_router import router as video_router
 from app.adapters.http.auth_router import router as auth_router
+from app.adapters.http.instructor_router import router as instructor_router
 from app.infrastructure.db import get_database
 app = FastAPI(title="Skillora")
 
 app.include_router(video_router)
 app.include_router(auth_router)
+app.include_router(instructor_router)
 
 @app.get("/health")
 async def health(name: str):
