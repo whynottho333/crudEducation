@@ -1,9 +1,27 @@
-FROM mirror.gcr.io/library/python:3.11-slim
+# Use official Python image
+FROM python:3.12-slim
+
+# Set work directory
 WORKDIR /app
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+
+# Install system dependencies (for SSL certs)
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends ca-certificates openssl && \
+    update-ca-certificates && \
+    rm -rf /var/lib/apt/lists/*
+
+# Copy requirements first for caching
 COPY requirements.txt .
+
+# Install Python dependencies
+RUN pip install --no-cache-dir --upgrade pip
 RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy the app
 COPY ./app ./app
-COPY .env ./.env
+
+# Expose port
 EXPOSE 8000
-CMD ["uvicorn","app.main:create_app","--host","0.0.0.0","--port","8000","--factory"]
+
+# Start Uvicorn
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
